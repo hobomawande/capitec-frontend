@@ -8,10 +8,10 @@
     </div>
   }
 
-  @if (errorMessage) {
+  @if (errorMessage()) {
     <div class="error-message">
       <mat-icon>error_outline</mat-icon>
-      {{ errorMessage }}
+      {{ errorMessage() }}
     </div>
   }
 

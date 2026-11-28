@@ -67,17 +67,17 @@
         </mat-select>
       </mat-form-field>
 
-      @if (errorMessage) {
+      @if (errorMessage()) {
         <div class="error-message">
           <mat-icon>error_outline</mat-icon>
-          {{ errorMessage }}
+          {{ errorMessage() }}
         </div>
       }
 
-      @if (successMessage) {
+      @if (successMessage()) {
         <div class="success-message">
           <mat-icon>check_circle</mat-icon>
-          {{ successMessage }}
+          {{ successMessage() }}
         </div>
       }
 
@@ -86,7 +86,7 @@
         <button mat-stroked-button
                 type="button"
                 routerLink="/admin/users"
-                [disabled]="loading">
+                [disabled]="loading()">
           Cancel
         </button>
 
@@ -94,9 +94,9 @@
           mat-flat-button
           color="primary"
           type="submit"
-          [disabled]="loading">
+          [disabled]="loading()">
 
-          @if (loading) {
+          @if (loading()) {
             <mat-spinner diameter="20"></mat-spinner>
             Registering...
           } @else {

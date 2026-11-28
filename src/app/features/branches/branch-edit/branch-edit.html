@@ -91,10 +91,10 @@
       </div>
 
       <!-- Error Message -->
-      @if (errorMessage) {
+      @if (errorMessage()) {
         <div class="error-message">
           <mat-icon>error_outline</mat-icon>
-          <span>{{ errorMessage }}</span>
+          <span>{{ errorMessage() }}</span>
         </div>
       }
 
@@ -105,16 +105,16 @@
           mat-stroked-button
           type="button"
           (click)="cancel()"
-          [disabled]="loading">
+          [disabled]="loading()">
           Cancel
         </button>
         <button
           mat-flat-button
           color="primary"
           type="submit"
-          [disabled]="loading || form.invalid">
+          [disabled]="loading() || form.invalid">
 
-          <ng-container *ngIf="loading; else updateLabel">
+          <ng-container *ngIf="loading(); else updateLabel">
             <mat-spinner diameter="19"></mat-spinner>
             Updating Branch...
           </ng-container>

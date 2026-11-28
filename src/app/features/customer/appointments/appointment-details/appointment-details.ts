@@ -33,7 +33,7 @@ export class AppointmentDetails implements OnInit {
   appointment = signal<AppointmentResponse | null>(null);
 
   loading = signal(true);
-  errorMessage = '';
+  errorMessage = signal('');
 
   constructor(
     private route: ActivatedRoute,
@@ -44,7 +44,7 @@ export class AppointmentDetails implements OnInit {
     const id = this.route.snapshot.paramMap.get('id');
 
     if (!id) {
-      this.errorMessage = 'Appointment ID not found';
+      this.errorMessage.set('Appointment ID not found');
       this.loading.set(false);
       return;
     }
@@ -55,7 +55,7 @@ export class AppointmentDetails implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.errorMessage = 'Unable to load appointment details';
+        this.errorMessage.set('Unable to load appointment details');
         this.loading.set(false);
       },
     });

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -33,8 +33,8 @@ import { CommonModule } from '@angular/common';
   templateUrl: './branch-create.html',
 })
 export class BranchCreateComponent {
-  loading = false;
-  errorMessage = '';
+  loading = signal(false);
+  errorMessage = signal('');
 
   provinces = [
     'Gauteng',
@@ -71,17 +71,17 @@ export class BranchCreateComponent {
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     this.branchService.createBranch(this.branchForm.getRawValue()).subscribe({
       next: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.router.navigate(['/admin/branches']);
       },
 
       error: (error) => {
-        this.loading = false;
+        this.loading.set(false);
 
         this.errorMessage = error.error?.message || 'Unable to create branch';
       },

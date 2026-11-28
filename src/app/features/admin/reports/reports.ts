@@ -180,8 +180,6 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
 
       noShowAppointments: this.countStatus(filtered, 'NO_SHOW'),
     };
-
-    console.log('Report statistics:', this.report);
   }
 
   private countStatus(appointments: AppointmentResponse[], status: string): number {

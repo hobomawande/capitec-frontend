@@ -152,28 +152,49 @@ export class UserManagement implements OnInit {
       this.cancelEdit();
       return;
     }
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
 
-    this.updating.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
-
-    this.staffService.updateRole(user.id, this.editingRole).subscribe({
-      next: (updated) => {
-        this.users.update((users) =>
-          users.map((item) => (item.id === updated.id ? updated : item)),
-        );
-
-        this.updating.set(false);
-        this.cancelEdit();
-
-        this.successMessage.set('User role updated successfully.');
+      data: {
+        title: 'Update role',
+        message: `Change role from ${user.role} to ${this.editingRole} for  ${user?.fullName} ?`,
+        confirmText: 'Yes, Update',
+        cancelText: 'Keep user',
+        icon: 'warning_amber',
+        color: 'warn',
       },
+    });
 
-      error: (error) => {
-        this.updating.set(false);
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      this.updating.set(true);
+      this.errorMessage.set('');
+      this.successMessage.set('');
 
-        this.errorMessage.set(error.error?.message || 'Unable to update user role.');
-      },
+      this.staffService.updateRole(user.id, this.editingRole).subscribe({
+        next: (updated) => {
+          this.users.update((users) =>
+            users.map((item) => (item.id === updated.id ? updated : item)),
+          );
+
+          this.updating.set(false);
+          this.cancelEdit();
+
+          this.successMessage.set('User role updated successfully.');
+        },
+
+        error: (error) => {
+          this.updating.set(false);
+
+          this.errorMessage.set(error.error?.message || 'Unable to update user role.');
+        },
+      });
     });
   }
 
@@ -194,9 +215,7 @@ export class UserManagement implements OnInit {
 
       data: {
         title: 'Update status',
-        message: `Are you sure you want to ${
-          newStatus ? 'activate' : 'deactivate'
-        } ${user.firstName} ${user.lastName}?`,
+        message: `Are you sure you want to ${newStatus ? 'activate' : 'deactivate'} ${user?.fullName} ?`,
         confirmText: 'Yes, Update',
         cancelText: 'Keep user',
         icon: 'warning_amber',

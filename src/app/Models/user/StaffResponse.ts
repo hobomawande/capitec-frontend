@@ -5,4 +5,5 @@ export interface StaffResponse {
   email: string;
   role: string;
   enabled: boolean;
+  fullName: string;
 }

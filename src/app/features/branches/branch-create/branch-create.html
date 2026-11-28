@@ -133,10 +133,10 @@
       </div>
 
       <!-- Error Message -->
-      @if (errorMessage) {
+      @if (errorMessage()) {
         <div class="error-message">
           <mat-icon>error_outline</mat-icon>
-          <span>{{ errorMessage }}</span>
+          <span>{{ errorMessage() }}</span>
         </div>
       }
 
@@ -147,7 +147,7 @@
           mat-stroked-button
           type="button"
           (click)="cancel()"
-          [disabled]="loading">
+          [disabled]="loading()">
           Cancel
         </button>
 
@@ -155,17 +155,17 @@
           mat-flat-button
           color="primary"
           type="submit"
-          [disabled]="loading || branchForm.invalid">
+          [disabled]="loading() || branchForm.invalid">
 
           <mat-spinner
-            *ngIf="loading"
+            *ngIf="loading()"
             diameter="19">
           </mat-spinner>
 
-          <mat-icon *ngIf="!loading">add_business</mat-icon>
+          <mat-icon *ngIf="!loading()">add_business</mat-icon>
 
           <span>
-    {{ loading ? 'Creating Branch...' : 'Create Branch' }}
+    {{ loading() ? 'Creating Branch...' : 'Create Branch' }}
   </span>
 
         </button>
