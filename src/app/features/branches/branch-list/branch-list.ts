@@ -12,6 +12,8 @@ import { MatSelectModule } from '@angular/material/select';
 import {RouterLink} from '@angular/router';
 import { BranchService } from '../../../core/services/branch';
 import { Branch } from '../../../Models/branch/Branch';
+import { ConfirmDialog } from '../../../core/confirm-dialog/confirm-dialog';
+import { MatCard } from '@angular/material/card';
 
 @Component({
   standalone: true,
@@ -26,6 +28,7 @@ import { Branch } from '../../../Models/branch/Branch';
     RouterLink,
     MatSelectModule,
     MatInputModule,
+    MatCard,
   ],
   selector: 'app-branch-list',
   styleUrl: './branch-list.css',
@@ -71,12 +74,35 @@ export class BranchListComponent implements OnInit {
   }
 
   toggleStatus(branch: Branch): void {
-    const action = branch.active
-      ? this.branchService.deactivateBranch(branch.id)
-      : this.branchService.activateBranch(branch.id);
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
 
-    action.subscribe({
-      next: () => this.loadBranches(),
+      data: {
+        title: 'Update branch?',
+        message: `Are you sure you want to ${branch.active ? 'deactivate' : 'activate'} ? branch.`,
+        confirmText: 'Yes ',
+        cancelText: 'Cancel',
+        icon: 'warning_amber',
+        color: 'warn',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+
+      const action = branch.active
+        ? this.branchService.deactivateBranch(branch.id)
+        : this.branchService.activateBranch(branch.id);
+
+      action.subscribe({
+        next: () => this.loadBranches(),
+      });
     });
   }
 }

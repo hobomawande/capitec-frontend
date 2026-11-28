@@ -1,85 +1,179 @@
-<div class="page-header">
-  <div>
-    <button
-      mat-button
-      routerLink="/admin/dashboard"
-      class="back-button">
+
+<div class="branch-create-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+
+    <div class="header-title">
+      <div class="title-icon">
+        <mat-icon>add_business</mat-icon>
+      </div>
+
+      <div>
+        <h1>Create Branch</h1>
+        <p>Add a new branch to your appointment booking system.</p>
+      </div>
+    </div>
+
+    <button mat-button routerLink="/admin/branches">
       <mat-icon>arrow_back</mat-icon>
-      Back to Dashboard
+      Back to Branches
     </button>
-    <h1>Create Branch</h1>
-    <p>Add a new branch to the booking system</p>
+
   </div>
+
+  <!-- Form Card -->
+  <mat-card class="form-card">
+
+    <!-- Card Heading -->
+    <div class="card-heading">
+      <div class="section-icon">
+        <mat-icon>business</mat-icon>
+      </div>
+
+      <div>
+        <h2>Branch Information</h2>
+        <p>Enter the details of the new branch below.</p>
+      </div>
+    </div>
+
+    <div class="card-divider"></div>
+
+    <form [formGroup]="branchForm" (ngSubmit)="submit()">
+
+      <div class="form-section-heading">
+        <mat-icon>info_outline</mat-icon>
+        <span>General Information</span>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Branch Name -->
+        <mat-form-field appearance="outline">
+          <mat-label>Branch Name</mat-label>
+          <mat-icon matPrefix>store</mat-icon>
+
+          <input
+            matInput
+            formControlName="branchName"
+            placeholder="e.g. Johannesburg Central">
+
+          <mat-error>Branch name is required</mat-error>
+        </mat-form-field>
+
+        <!-- Branch Code -->
+        <mat-form-field appearance="outline">
+          <mat-label>Branch Code</mat-label>
+          <mat-icon matPrefix>qr_code</mat-icon>
+
+          <input
+            matInput
+            formControlName="branchCode"
+            placeholder="e.g. JHB001">
+
+          <mat-error>Branch code is required</mat-error>
+        </mat-form-field>
+
+      </div>
+
+      <div class="form-section-heading location-heading">
+        <mat-icon>location_on</mat-icon>
+        <span>Location Information</span>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Address -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Street Address</mat-label>
+          <mat-icon matPrefix>home</mat-icon>
+
+          <input
+            matInput
+            formControlName="address"
+            placeholder="Enter street address">
+        </mat-form-field>
+
+        <!-- City -->
+        <mat-form-field appearance="outline">
+          <mat-label>City</mat-label>
+          <mat-icon matPrefix>location_city</mat-icon>
+
+          <input
+            matInput
+            formControlName="city"
+            placeholder="Enter city">
+        </mat-form-field>
+
+        <!-- Province -->
+        <mat-form-field appearance="outline">
+          <mat-label>Province</mat-label>
+          <mat-icon matPrefix>map</mat-icon>
+
+          <mat-select formControlName="province">
+            @for (province of provinces; track province) {
+              <mat-option [value]="province">
+                {{ province }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Postal Code -->
+        <mat-form-field appearance="outline">
+          <mat-label>Postal Code</mat-label>
+          <mat-icon matPrefix>markunread_mailbox</mat-icon>
+
+          <input
+            matInput
+            formControlName="postalCode"
+            placeholder="Enter postal code">
+        </mat-form-field>
+
+      </div>
+
+      <!-- Error Message -->
+      @if (errorMessage) {
+        <div class="error-message">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="cancel()"
+          [disabled]="loading">
+          Cancel
+        </button>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="loading || branchForm.invalid">
+
+          <mat-spinner
+            *ngIf="loading"
+            diameter="19">
+          </mat-spinner>
+
+          <mat-icon *ngIf="!loading">add_business</mat-icon>
+
+          <span>
+    {{ loading ? 'Creating Branch...' : 'Create Branch' }}
+  </span>
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </mat-card>
+
 </div>
-
-<mat-card class="form-card">
-
-  <form [formGroup]="branchForm" (ngSubmit)="submit()">
-
-    <div class="form-grid">
-
-      <mat-form-field appearance="outline">
-        <mat-label>Branch Name</mat-label>
-        <input matInput formControlName="branchName">
-        <mat-error>Branch name is required</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Branch Code</mat-label>
-        <input matInput formControlName="branchCode">
-        <mat-error>Branch code is required</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Address</mat-label>
-        <input matInput formControlName="address">
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>City</mat-label>
-        <input matInput formControlName="city">
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Province</mat-label>
-
-        <mat-select formControlName="province">
-          @for (province of provinces; track province) {
-            <mat-option [value]="province">
-              {{ province }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Postal Code</mat-label>
-        <input matInput formControlName="postalCode">
-      </mat-form-field>
-
-    </div>
-
-    @if (errorMessage) {
-      <p class="error-message">{{ errorMessage }}</p>
-    }
-
-    <div class="form-actions">
-
-      <button mat-button type="button" (click)="cancel()">
-        Cancel
-      </button>
-
-      <button mat-flat-button
-              color="primary"
-              type="submit"
-              [disabled]="loading">
-
-        {{ loading ? 'Saving...' : 'Create Branch' }}
-
-      </button>
-
-    </div>
-
-  </form>
-
-</mat-card>

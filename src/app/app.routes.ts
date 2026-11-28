@@ -65,6 +65,11 @@ export const routes: Routes = [
             (m) => m.AppointmentManagement,
           ),
       },
+      {
+        path: 'branches/:id/edit',
+        loadComponent: () =>
+          import('./features/branches/branch-edit/branch-edit').then((m) => m.BranchEditComponent),
+      },
 
       {
         path: '',
@@ -92,8 +97,7 @@ export const routes: Routes = [
       },
       {
         path: 'reports',
-        loadComponent: () =>
-          import('./features/admin/reports/reports').then((m) => m.Reports),
+        loadComponent: () => import('./features/admin/reports/reports').then((m) => m.Reports),
       },
     ],
   },

@@ -1,5 +1,5 @@
 
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
@@ -19,6 +19,8 @@ import { AppointmentsUpdate } from '../../../../Models/appointment/AppointmentsU
 import { AuthService } from '../../../../core/services/auth';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ConfirmDialog } from '../../../../core/confirm-dialog/confirm-dialog';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatInputModule } from '@angular/material/input';
 
 @Component({
   standalone: true,
@@ -35,6 +37,8 @@ import { ConfirmDialog } from '../../../../core/confirm-dialog/confirm-dialog';
     MatFormFieldModule,
     MatTooltipModule,
     MatDialogModule,
+    MatPaginatorModule,
+    MatInputModule,
   ],
   selector: 'app-appointment-management',
   styleUrl: './appointment-management.scss',
@@ -45,7 +49,9 @@ export class AppointmentManagement implements OnInit {
 
   loading = signal(false);
   updating = signal(false);
-
+  searchTerm = signal('');
+  pageSize = 7;
+  pageIndex = signal(0);
   errorMessage = signal('');
   successMessage = signal('');
 
@@ -79,9 +85,10 @@ export class AppointmentManagement implements OnInit {
     this.errorMessage.set('');
 
     this.appointmentService.getAllAppointments().subscribe({
+
       next: (data) => {
         this.appointments.set(data);
-
+        this.pageIndex.set(0);
         this.loading.set(false);
       },
 
@@ -123,70 +130,66 @@ export class AppointmentManagement implements OnInit {
       },
     });
 
-
-    dialogRef.afterClosed().subscribe(confirmed => {
-
+    dialogRef.afterClosed().subscribe((confirmed) => {
       if (!confirmed) {
         return;
       }
-    this.updating.set(true);
+      this.updating.set(true);
 
-    this.errorMessage.set('');
-    this.successMessage.set('');
+      this.errorMessage.set('');
+      this.successMessage.set('');
 
-    let request;
-    var requesBody: AppointmentsUpdate = {
-      appointmentId: item.id,
-      userId: this.authService.getCurrentUser().staffId,
-    };
+      let request;
+      var requesBody: AppointmentsUpdate = {
+        appointmentId: item.id,
+        userId: this.authService.getCurrentUser().staffId,
+      };
 
-    switch (newStatus) {
-      case 'CONFIRMED':
-        request = this.appointmentService.confirmAppointment(requesBody);
-        break;
+      switch (newStatus) {
+        case 'CONFIRMED':
+          request = this.appointmentService.confirmAppointment(requesBody);
+          break;
 
-      case 'CANCELLED':
-        request = this.appointmentService.cancelAppointment(requesBody);
-        break;
+        case 'CANCELLED':
+          request = this.appointmentService.cancelAppointment(requesBody);
+          break;
 
-      case 'COMPLETED':
-        request = this.appointmentService.completeAppointment(requesBody);
-        break;
+        case 'COMPLETED':
+          request = this.appointmentService.completeAppointment(requesBody);
+          break;
 
-      case 'NO_SHOW':
-        request = this.appointmentService.noshowAppointment(requesBody);
-        break;
+        case 'NO_SHOW':
+          request = this.appointmentService.noshowAppointment(requesBody);
+          break;
 
-      default:
-        this.updating.set(false);
-        this.errorMessage.set('This status is not supported by the available backend actions.');
-        this.loadAppointments();
-        return;
-    }
+        default:
+          this.updating.set(false);
+          this.errorMessage.set('This status is not supported by the available backend actions.');
+          this.loadAppointments();
+          return;
+      }
 
-    request.subscribe({
-      next: () => {
-        this.updating.set(false);
+      request.subscribe({
+        next: () => {
+          this.updating.set(false);
 
-        this.successMessage.set(
-          `Appointment ${item.appointmentReference} status updated successfully.`,
-        );
+          this.successMessage.set(
+            `Appointment ${item.appointmentReference} status updated successfully.`,
+          );
 
-        this.loadAppointments();
-      },
+          this.loadAppointments();
+        },
 
-      error: (error) => {
-        this.updating.set(false);
+        error: (error) => {
+          this.updating.set(false);
 
-        this.errorMessage.set(error.error?.message || 'Unable to update appointment status.');
+          this.errorMessage.set(error.error?.message || 'Unable to update appointment status.');
 
-        this.loadAppointments();
-      },
-    });
-
+          this.loadAppointments();
+        },
+      });
     });
   }
-
 
   deleteAppointment(appointment: AppointmentResponse): void {
     if (this.updating()) {
@@ -210,38 +213,36 @@ export class AppointmentManagement implements OnInit {
       },
     });
 
-
-    dialogRef.afterClosed().subscribe(confirmed => {
-
+    dialogRef.afterClosed().subscribe((confirmed) => {
       if (!confirmed) {
         return;
       }
 
-    this.updating.set(true);
+      this.updating.set(true);
 
-    this.errorMessage.set('');
-    this.successMessage.set('');
-    var request: AppointmentsUpdate = {
-      appointmentId: appointment.id,
-      userId: this.authService.getCurrentUser().staffId,
-    };
-    this.appointmentService.deleteAppointment(request).subscribe({
-      next: () => {
-        this.updating.set(false);
+      this.errorMessage.set('');
+      this.successMessage.set('');
+      var request: AppointmentsUpdate = {
+        appointmentId: appointment.id,
+        userId: this.authService.getCurrentUser().staffId,
+      };
+      this.appointmentService.deleteAppointment(request).subscribe({
+        next: () => {
+          this.updating.set(false);
 
-        this.successMessage.set(
-          `Appointment ${appointment.appointmentReference} deleted successfully.`,
-        );
+          this.successMessage.set(
+            `Appointment ${appointment.appointmentReference} deleted successfully.`,
+          );
 
-        this.loadAppointments();
-      },
+          this.loadAppointments();
+        },
 
-      error: (error) => {
-        this.updating.set(false);
+        error: (error) => {
+          this.updating.set(false);
 
-        this.errorMessage.set(error.error?.message || 'Unable to delete appointment.');
-      },
-    });
+          this.errorMessage.set(error.error?.message || 'Unable to delete appointment.');
+        },
+      });
     });
   }
 
@@ -265,4 +266,48 @@ export class AppointmentManagement implements OnInit {
         return '';
     }
   }
+
+  onSearchChange(value: string): void {
+    this.searchTerm.set(value);
+    this.pageIndex.set(0);
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+  }
+
+  clearSearch(): void {
+    this.searchTerm.set('');
+    this.pageIndex.set(0);
+  }
+
+
+  filteredAppointments = computed(() => {
+    const search = this.searchTerm().trim().toLowerCase();
+
+    const filtered = this.appointments().filter((item) =>
+      [
+        item.appointmentReference,
+        item.id,
+        item.customerName,
+        item.branchName,
+        item.reason,
+        item.status,
+        item.appointmentDate,
+        item.startTime,
+      ].some((value) =>
+        String(value ?? '')
+          .toLowerCase()
+          .includes(search),
+      ),
+    );
+
+    return filtered;
+  });
+
+  paginatedAppointments = computed(() => {
+    const start = this.pageIndex() * this.pageSize;
+
+    return this.filteredAppointments().slice(start, start + this.pageSize);
+  });
 }
