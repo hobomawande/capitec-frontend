@@ -17,6 +17,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { DatePipe } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
+import { ConfirmDialog } from '../../../core/confirm-dialog/confirm-dialog';
 
 @Component({
   standalone: true,
@@ -61,6 +63,7 @@ export class AppointmentListComponent implements OnInit {
     private appointmentService: AppointmentService,
     private auth: AuthService,
     private router: Router,
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -111,23 +114,37 @@ export class AppointmentListComponent implements OnInit {
     if (!this.canManageAppointment(appointment)) {
       return;
     }
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
 
-    const confirmed = window.confirm(
-      `Are you sure you want to cancel appointment ${appointment.appointmentReference}?`,
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    this.appointmentService.cancelAppointment(appointment.id).subscribe({
-      next: () => {
-        this.successMessage.set('Appointment cancelled successfully.');
-        this.loadAppointments();
+      data: {
+        title: 'Cancel appointment',
+        message: `Are you sure you want to cancel appointment ${appointment.appointmentReference}?`,
+        confirmText: 'Yes, cancel',
+        cancelText: 'Keep appointment',
+        icon: 'event_busy',
+        color: 'warn',
       },
-      error: (error) => {
-        this.errorMessage.set(error.error?.message || 'Unable to cancel appointment.');
-      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+
+      this.appointmentService.cancelAppointment(appointment.id).subscribe({
+        next: () => {
+          this.successMessage.set('Appointment cancelled successfully.');
+          this.loadAppointments();
+        },
+        error: (error) => {
+          this.errorMessage.set(error.error?.message || 'Unable to cancel appointment.');
+        },
+      });
     });
   }
 

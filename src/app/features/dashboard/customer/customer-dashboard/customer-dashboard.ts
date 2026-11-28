@@ -10,6 +10,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AppointmentService } from '../../../../core/services/appointment';
 import { AuthService } from '../../../../core/services/auth';
 import { AppointmentResponse } from '../../../../Models/appointment/AppointmentResponse';
+import { ConfirmDialog } from '../../../../core/confirm-dialog/confirm-dialog';
+import { MatDialog } from '@angular/material/dialog';
 
 
 @Component({
@@ -34,6 +36,7 @@ export class CustomerDashboardComponent implements OnInit {
     private appointmentService: AppointmentService,
     private auth: AuthService,
     private router: Router,
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -103,7 +106,29 @@ export class CustomerDashboardComponent implements OnInit {
   }
 
   logout(): void {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
+
+      data: {
+        title: 'Logout',
+        message: 'Are you sure you want to logout?',
+        confirmText: 'Yes, signout',
+        cancelText: 'Stay',
+        icon: 'logout',
+        color: 'warn',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      this.auth.logout();
+      this.router.navigate(['/login']);
+    });
   }
 }

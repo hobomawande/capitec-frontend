@@ -19,6 +19,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { StaffService } from '../../../../core/services/staff';
 import { StaffResponse } from '../../../../Models/user/StaffResponse';
+import { ConfirmDialog } from '../../../../core/confirm-dialog/confirm-dialog';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   standalone: true,
@@ -80,7 +82,10 @@ export class UserManagement implements OnInit {
     });
   });
 
-  constructor(private staffService: StaffService) {}
+  constructor(
+    private staffService: StaffService,
+    private dialog: MatDialog,
+  ) {}
 
   ngOnInit(): void {
     this.loadUsers();
@@ -92,7 +97,7 @@ export class UserManagement implements OnInit {
 
     this.staffService.getAllStaff().subscribe({
       next: (users) => {
-        debugger
+        debugger;
         this.users.set(users);
         this.loading.set(false);
       },
@@ -180,36 +185,53 @@ export class UserManagement implements OnInit {
 
     const newStatus = !user.enabled;
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${
-        newStatus ? 'activate' : 'deactivate'
-      } ${user.firstName} ${user.lastName}?`,
-    );
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
 
-    if (!confirmed) {
-      return;
-    }
-
-    this.updating.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
-
-    this.staffService.updateStatus(user.id, newStatus).subscribe({
-      next: (updated) => {
-        this.users.update((users) =>
-          users.map((item) => (item.id === updated.id ? updated : item)),
-        );
-
-        this.updating.set(false);
-
-        this.successMessage.set(`Account ${newStatus ? 'activated' : 'deactivated'} successfully.`);
+      data: {
+        title: 'Update status',
+        message: `Are you sure you want to ${
+          newStatus ? 'activate' : 'deactivate'
+        } ${user.firstName} ${user.lastName}?`,
+        confirmText: 'Yes, Update',
+        cancelText: 'Keep user',
+        icon: 'warning_amber',
+        color: 'warn',
       },
+    });
 
-      error: (error) => {
-        this.updating.set(false);
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
 
-        this.errorMessage.set(error.error?.message || 'Unable to update account status.');
-      },
+      this.updating.set(true);
+      this.errorMessage.set('');
+      this.successMessage.set('');
+
+      this.staffService.updateStatus(user.id, newStatus).subscribe({
+        next: (updated) => {
+          this.users.update((users) =>
+            users.map((item) => (item.id === updated.id ? updated : item)),
+          );
+
+          this.updating.set(false);
+
+          this.successMessage.set(
+            `Account ${newStatus ? 'activated' : 'deactivated'} successfully.`,
+          );
+        },
+
+        error: (error) => {
+          this.updating.set(false);
+
+          this.errorMessage.set(error.error?.message || 'Unable to update account status.');
+        },
+      });
     });
   }
 }
