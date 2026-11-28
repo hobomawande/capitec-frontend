@@ -16,6 +16,8 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 import { StaffService } from '../../../../core/services/staff';
 import { StaffResponse } from '../../../../Models/user/StaffResponse';
+import { ConfirmDialog } from '../../../../core/confirm-dialog/confirm-dialog';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   standalone: true,
@@ -54,6 +56,7 @@ export class UserEdit implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private staffService: StaffService,
+    private dialog: MatDialog,
   ) {
     this.userForm = this.fb.nonNullable.group({
       firstName: ['', Validators.required],
@@ -125,40 +128,87 @@ export class UserEdit implements OnInit {
 
     // Update role first, then account status if necessary.
     const updateRole = () => {
-      if (!roleChanged) {
-        updateStatus();
-        return;
-      }
+      const dialogRef = this.dialog.open(ConfirmDialog, {
+        width: '420px',
+        maxWidth: '95vw',
+        autoFocus: false,
+        disableClose: true,
+        panelClass: 'custom-confirm-dialog',
 
-      this.staffService.updateRole(currentUser.id, value.role).subscribe({
-        next: (updated) => {
-          this.user.set(updated);
+        data: {
+          title: 'Update Role',
+          message: `Update Role for ${currentUser.firstName} ${currentUser.lastName} from ${currentUser.role} to ${value.role} ?`,
+          confirmText: 'Yes, update',
+          cancelText: 'cancel',
+          icon: 'warning_amber',
+          color: 'warn',
+        },
+      });
+
+      dialogRef.afterClosed().subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+
+        if (!roleChanged) {
           updateStatus();
-        },
+          return;
+        }
 
-        error: (error) => {
-          this.saving.set(false);
-          this.errorMessage.set(error.error?.message || 'Unable to update user role.');
-        },
+        this.staffService.updateRole(currentUser.id, value.role).subscribe({
+          next: (updated) => {
+            this.user.set(updated);
+            updateStatus();
+          },
+
+          error: (error) => {
+            this.saving.set(false);
+            this.errorMessage.set(error.error?.message || 'Unable to update user role.');
+          },
+        });
       });
     };
 
     const updateStatus = () => {
-      if (!statusChanged) {
-        finish();
-        return;
-      }
 
-      this.staffService.updateStatus(currentUser.id, value.enabled).subscribe({
-        next: (updated) => {
-          this.user.set(updated);
+      const dialogRef = this.dialog.open(ConfirmDialog, {
+        width: '420px',
+        maxWidth: '95vw',
+        autoFocus: false,
+        disableClose: true,
+        panelClass: 'custom-confirm-dialog',
+
+        data: {
+          title: 'Update status',
+          message: `Are you sure, you want to ${value.enabled ? 'Activate' : 'Deactivate'}  ${currentUser.firstName} ${currentUser.lastName}  ?`,
+          confirmText: 'Yes, update',
+          cancelText: 'cancel',
+          icon: 'warning_amber',
+          color: 'warn',
+        },
+      });
+
+      dialogRef.afterClosed().subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+
+        if (!statusChanged) {
           finish();
-        },
+          return;
+        }
 
-        error: (error) => {
-          this.saving.set(false);
-          this.errorMessage.set(error.error?.message || 'Unable to update account status.');
-        },
+        this.staffService.updateStatus(currentUser.id, value.enabled).subscribe({
+          next: (updated) => {
+            this.user.set(updated);
+            finish();
+          },
+
+          error: (error) => {
+            this.saving.set(false);
+            this.errorMessage.set(error.error?.message || 'Unable to update account status.');
+          },
+        });
       });
     };
 
@@ -170,8 +220,6 @@ export class UserEdit implements OnInit {
       this.loadUser(currentUser.id);
     };
 
-    // Name and email are currently read-only until the backend
-    // provides an endpoint for updating those properties.
     updateRole();
   }
 

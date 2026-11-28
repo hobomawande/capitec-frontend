@@ -8,6 +8,7 @@ import { AppointmentService } from '../../../core/services/appointment';
 import { AppointmentResponse } from '../../../Models/appointment/AppointmentResponse';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { AuthService } from '../../../core/services/auth';
 @Component({
   standalone: true,
   imports: [
@@ -33,6 +34,7 @@ export class AppointmentDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private appointmentService: AppointmentService,
+    private authService: AuthService,
   ) {}
 
   ngOnInit(): void {
@@ -90,6 +92,6 @@ export class AppointmentDetailsComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/customer/appointments']);
+    this.router.navigate([this.authService.getCurrentUser()?.role === 'CUSTOMER' ? '/customer/appointments' : '/admin/appointments']);
   }
 }

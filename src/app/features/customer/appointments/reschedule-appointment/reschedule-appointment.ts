@@ -54,7 +54,7 @@ export class RescheduleAppointment implements OnInit {
   appointmentDate: Date | null = null;
   selectedTime = '';
   selectedServiceName = '';
-
+  dashboardRoute = '';
   services: string[] = [
     'Account Opening',
     'Card Services',
@@ -82,7 +82,10 @@ export class RescheduleAppointment implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-
+    this.dashboardRoute =
+      this.authService.getCurrentUser()?.role === 'CUSTOMER'
+        ? '/customer/dashboard'
+        : '/admin/dashboard';
     if (!id) {
       this.error.set('Appointment ID not found.');
       return;
@@ -176,7 +179,9 @@ export class RescheduleAppointment implements OnInit {
             app.status != 'CANCELLED',
         );
         for (const appointment of appointmentsList) {
-          this.appointmentTimes = this.appointmentTimes.filter(time => time != appointment.startTime.substring(0,5) );
+          this.appointmentTimes = this.appointmentTimes.filter(
+            (time) => time != appointment.startTime.substring(0, 5),
+          );
         }
         this.availableSlots.set(this.appointmentTimes);
         this.loading.set(false);
@@ -226,10 +231,10 @@ export class RescheduleAppointment implements OnInit {
     }
 
     const request: UpdateAppointmentRequest = {
-      appointmentDate : selectedDate,
-      startTime : this.selectedTime,
-      serviceName : this.selectedServiceName,
-      userId : this.authService.getCurrentUser().staffId
+      appointmentDate: selectedDate,
+      startTime: this.selectedTime,
+      serviceName: this.selectedServiceName,
+      userId: this.authService.getCurrentUser().staffId,
     };
 
     this.saving.set(true);
@@ -252,12 +257,10 @@ export class RescheduleAppointment implements OnInit {
   }
 
   goBack(): void {
-    const appointment = this.appointment();
-
-    if (appointment) {
-      this.router.navigate(['/customer/appointments', appointment.id]);
-    } else {
-      this.router.navigate(['/customer/appointments']);
-    }
+      this.router.navigate([
+        this.authService.getCurrentUser().role == 'CUSTOMER'
+          ? '/customer/appointments'
+          : 'admin/appointments',
+      ]);
   }
 }

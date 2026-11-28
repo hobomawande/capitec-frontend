@@ -72,6 +72,8 @@ export class AppointmentCreateComponent implements OnInit {
 
   bookingForm;
 
+  dashboardRoute = ''
+
   constructor(
     private fb: FormBuilder,
     private branchService: BranchService,
@@ -96,7 +98,10 @@ export class AppointmentCreateComponent implements OnInit {
         this.loadAvailableSlots();
       }
     });
-
+    this.dashboardRoute =
+      this.authService.getCurrentUser()?.role === 'CUSTOMER'
+        ? '/customer/dashboard'
+        : '/admin/dashboard';
   }
 
   loadBranches(): void {

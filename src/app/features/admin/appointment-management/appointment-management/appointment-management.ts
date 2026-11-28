@@ -12,12 +12,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatSelectChange } from '@angular/material/select';
 import { AppointmentService } from '../../../../core/services/appointment';
 import { AppointmentResponse } from '../../../../Models/appointment/AppointmentResponse';
 import { AppointmentStatus } from '../../../../Models/appointment/AppointmentStatus';
 import { AppointmentsUpdate } from '../../../../Models/appointment/AppointmentsUpdate';
 import { AuthService } from '../../../../core/services/auth';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { ConfirmDialog } from '../../../../core/confirm-dialog/confirm-dialog';
 
 @Component({
   standalone: true,
@@ -33,6 +34,7 @@ import { AuthService } from '../../../../core/services/auth';
     MatSelectModule,
     MatFormFieldModule,
     MatTooltipModule,
+    MatDialogModule,
   ],
   selector: 'app-appointment-management',
   styleUrl: './appointment-management.scss',
@@ -59,12 +61,13 @@ export class AppointmentManagement implements OnInit {
     'actions',
   ];
 
-  statuses: AppointmentStatus[] = ['CONFIRMED', 'CANCELLED', 'COMPLETED','NO_SHOW'];
+  statuses: AppointmentStatus[] = ['CONFIRMED', 'CANCELLED', 'COMPLETED', 'NO_SHOW'];
 
   constructor(
     private appointmentService: AppointmentService,
     private router: Router,
     private authService: AuthService,
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -103,7 +106,29 @@ export class AppointmentManagement implements OnInit {
       this.errorMessage.set('This appointment can no longer be updated.');
       return;
     }
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
 
+      data: {
+        title: 'Update Appointment?',
+        message: `Update appointment ${item.appointmentReference} ? from ${item.status} to ${newStatus}`,
+        confirmText: 'Yes, Update',
+        cancelText: 'Keep Appointment',
+        icon: 'edit_note',
+        color: 'primary',
+      },
+    });
+
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+
+      if (!confirmed) {
+        return;
+      }
     this.updating.set(true);
 
     this.errorMessage.set('');
@@ -111,9 +136,9 @@ export class AppointmentManagement implements OnInit {
 
     let request;
     var requesBody: AppointmentsUpdate = {
-      appointmentId : item.id,
-      userId : this.authService.getCurrentUser().staffId
-    }
+      appointmentId: item.id,
+      userId: this.authService.getCurrentUser().staffId,
+    };
 
     switch (newStatus) {
       case 'CONFIRMED':
@@ -158,29 +183,48 @@ export class AppointmentManagement implements OnInit {
         this.loadAppointments();
       },
     });
+
+    });
   }
+
 
   deleteAppointment(appointment: AppointmentResponse): void {
     if (this.updating()) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete appointment ${appointment.appointmentReference}? This action cannot be undone.`,
-    );
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
 
-    if (!confirmed) {
-      return;
-    }
+      data: {
+        title: 'Delete Appointment?',
+        message: `Are you sure you want to delete appointment ${appointment.appointmentReference}? This action cannot be undone.`,
+        confirmText: 'Yes, Delete',
+        cancelText: 'Keep Appointment',
+        icon: 'delete_outline',
+        color: 'warn',
+      },
+    });
+
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+
+      if (!confirmed) {
+        return;
+      }
 
     this.updating.set(true);
 
     this.errorMessage.set('');
     this.successMessage.set('');
-    var request: AppointmentsUpdate ={
-      appointmentId : appointment.id,
-      userId : this.authService.getCurrentUser().staffId,
-    }
+    var request: AppointmentsUpdate = {
+      appointmentId: appointment.id,
+      userId: this.authService.getCurrentUser().staffId,
+    };
     this.appointmentService.deleteAppointment(request).subscribe({
       next: () => {
         this.updating.set(false);
@@ -198,7 +242,9 @@ export class AppointmentManagement implements OnInit {
         this.errorMessage.set(error.error?.message || 'Unable to delete appointment.');
       },
     });
+    });
   }
+
   canUpdateStatus(appointment: AppointmentResponse): boolean {
     return !['CANCELLED', 'COMPLETED'].includes(appointment.status);
   }

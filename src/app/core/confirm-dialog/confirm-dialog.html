@@ -1,12 +1,13 @@
 <div class="confirm-dialog">
 
-  <div class="dialog-icon" [class.danger]="data.color === 'warn'">
-    <mat-icon>{{ data.icon || 'help_outline' }}</mat-icon>
+  <div class="dialog-icon-wrapper">
+    <div class="dialog-icon" [class.danger]="data.color === 'warn'">
+      <mat-icon>{{ data.icon || 'help_outline' }}</mat-icon>
+    </div>
   </div>
 
   <div class="dialog-content">
     <h2>{{ data.title }}</h2>
-
     <p>{{ data.message }}</p>
   </div>
 
@@ -15,16 +16,31 @@
     <button
       mat-stroked-button
       class="cancel-button"
+      type="button"
+      [disabled]="loading()"
       (click)="cancel()">
       {{ data.cancelText || 'Cancel' }}
     </button>
 
     <button
       mat-flat-button
-      [color]="data.color || 'primary'"
+      class="confirm-button"
+      [class.danger-button]="data.color === 'warn'"
+      type="button"
+      [disabled]="loading()"
       (click)="confirm()">
-      <mat-icon>check</mat-icon>
-      {{ data.confirmText || 'Confirm' }}
+
+      <mat-icon [style.display]="loading() ? 'none' : 'inline-flex'">
+        {{ data.color === 'warn' ? 'delete_outline' : 'check' }}
+      </mat-icon>
+
+      @if (loading()) {
+        <mat-spinner diameter="19"></mat-spinner>
+        <span>Processing...</span>
+      } @else {
+        <span>{{ data.confirmText || 'Confirm' }}</span>
+      }
+
     </button>
 
   </div>
