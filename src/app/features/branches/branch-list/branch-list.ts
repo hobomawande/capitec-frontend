@@ -53,12 +53,11 @@ export class BranchListComponent implements OnInit {
   loadBranches(): void {
     this.loading.set(true);
 
-    this.branchService.getActiveBranches().subscribe({
+    this.branchService.getBranches().subscribe({
       next: (data) => {
         this.branches.set(data);
         this.loading.set(false);
       },
-
       error: () => {
         this.loading.set(false);
       },

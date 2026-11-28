@@ -74,18 +74,18 @@
       </mat-form-field>
 
       <!-- Error -->
-      @if (errorMessage) {
+      @if (errorMessage()) {
         <div class="error-message" role="alert">
           <mat-icon>error_outline</mat-icon>
-          {{ errorMessage }}
+          {{ errorMessage() }}
         </div>
       }
 
       <!-- Success -->
-      @if (successMessage) {
+      @if (successMessage()) {
         <div class="success-message">
           <mat-icon>check_circle</mat-icon>
-          {{ successMessage }}
+          {{ successMessage() }}
         </div>
       }
 
@@ -95,9 +95,9 @@
         color="primary"
         class="submit-button"
         type="submit"
-        [disabled]="loading">
+        [disabled]="loading()">
 
-        @if (loading) {
+        @if (loading()) {
           <mat-spinner diameter="20"></mat-spinner>
           Registering...
         } @else {

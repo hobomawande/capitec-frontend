@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
@@ -39,8 +39,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 })
 export class BranchEditComponent implements OnInit {
   id = '';
-  loading = false;
-  errorMessage = '';
+  loading = signal(false);
+  errorMessage = signal('');
 
   provinces = [
     'Gauteng',
@@ -89,7 +89,7 @@ export class BranchEditComponent implements OnInit {
           postalCode: branch.postalCode,
         }),
       error: () => {
-        this.errorMessage = 'Unable to load branch';
+        this.errorMessage.set('Unable to load branch');
       },
     });
   }
@@ -100,17 +100,17 @@ export class BranchEditComponent implements OnInit {
       return;
     }
 
-    this.loading = true;
+    this.loading.set(true);
 
     this.branchService.updateBranch(this.id, this.form.getRawValue()).subscribe({
       next: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.cancel();
       },
 
       error: (error) => {
-        this.loading = false;
-        this.errorMessage = error.error?.message || 'Unable to update branch';
+        this.loading.set(false);
+        this.errorMessage.set( error.error?.message || 'Unable to update branch');
       },
     });
   }

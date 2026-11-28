@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 import {
   AbstractControl,
@@ -53,10 +53,9 @@ const passwordMatchValidator: ValidatorFn = (control: AbstractControl): Validati
   templateUrl: './register.html',
 })
 export class RegisterComponent {
-  loading = false;
-
-  errorMessage = '';
-  successMessage = '';
+  loading = signal(false);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   hidePassword = true;
   hideConfirmPassword = true;
@@ -85,21 +84,21 @@ export class RegisterComponent {
   }
 
   submit(): void {
-    if (this.loading) {
+    if (this.loading()) {
       return;
     }
 
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
 
-      this.errorMessage = 'Please complete all required fields correctly.';
+      this.errorMessage.set('Please complete all required fields correctly.');
       return;
     }
 
     const formValue = this.registerForm.getRawValue();
 
     if (formValue.role !== 'STAFF') {
-      this.errorMessage = 'Only authorised staff registration is permitted.';
+      this.errorMessage.set('Only authorised staff registration is permitted.');
       return;
     }
 
@@ -110,15 +109,15 @@ export class RegisterComponent {
       role: 'STAFF',
     };
 
-    this.loading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     this.staff.register(request).subscribe({
       next: () => {
-        this.loading = false;
+        this.loading.set(false);
 
-        this.successMessage = 'Staff account created successfully.';
+        this.successMessage.set('Staff account created successfully.');
 
         this.registerForm.reset({
           fullName: '',
@@ -131,11 +130,8 @@ export class RegisterComponent {
       },
 
       error: (error: HttpErrorResponse) => {
-        this.loading = false;
-
-        this.errorMessage = this.getRegistrationError(error);
-
-        console.error('Registration failed:', error);
+        this.loading.set(false);
+        this.errorMessage.set(this.getRegistrationError(error));
       },
     });
   }

@@ -155,8 +155,6 @@ export class AppointmentCreateComponent implements OnInit {
             appointment.status != 'COMPLETED' &&
             appointment.status != 'NO_SHOW'
           ) {
-            console.log(appointment.appointmentDate);
-            console.log(appointment.startTime.substring(0, 5));
             appointmentTimes = appointmentTimes.filter( (time) =>
                 time != appointment.startTime.substring(0, 5) ,
             );

@@ -247,7 +247,7 @@ export class AppointmentManagement implements OnInit {
   }
 
   canUpdateStatus(appointment: AppointmentResponse): boolean {
-    return !['CANCELLED', 'COMPLETED'].includes(appointment.status);
+    return !['CANCELLED', 'COMPLETED', 'NO_SHOW', 'DELETED'].includes(appointment.status);
   }
 
   getStatusColor(status: string): string {

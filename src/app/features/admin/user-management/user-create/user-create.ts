@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -35,9 +35,9 @@ import { StaffService } from '../../../../core/services/staff';
   templateUrl: './user-create.html',
 })
 export class UserCreate {
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
+  loading = signal(false);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   roles = ['ADMIN', 'STAFF', 'CUSTOMER'];
 
@@ -58,28 +58,28 @@ export class UserCreate {
   }
 
   submit(): void {
-    if (this.userForm.invalid || this.loading) {
+    if (this.userForm.invalid || this.loading()) {
       this.userForm.markAllAsTouched();
       return;
     }
 
     const request: RegisterRequest = this.userForm.getRawValue();
 
-    this.loading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
 
     this.staff.register(request).subscribe({
       next: () => {
-        this.loading = false;
-        this.successMessage = 'User registered successfully.';
+        this.loading.set(false);
+        this.successMessage.set('User registered successfully.');
 
         setTimeout(() => {
           this.router.navigate(['/admin/users']);
         }, 1000);
       },
       error: (error) => {
-        this.loading = false;
+        this.loading.set(false);
 
         this.errorMessage = error.error?.message || 'Unable to register user.';
       },
