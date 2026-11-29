@@ -22,7 +22,14 @@
         <mat-icon>arrow_back</mat-icon>
         Back to Dashboard
       </button>
-
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="loadReports()"
+        [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
       <mat-form-field appearance="outline" class="period-select">
         <mat-label>Report Period</mat-label>
 

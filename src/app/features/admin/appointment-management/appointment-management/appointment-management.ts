@@ -205,7 +205,7 @@ export class AppointmentManagement implements OnInit {
 
       data: {
         title: 'Delete Appointment?',
-        message: `Are you sure you want to delete appointment ${appointment.appointmentReference}? This action cannot be undone.`,
+        message: `Are you sure you want to delete appointment ${appointment.appointmentReference}? \n\nThis action cannot be undone.`,
         confirmText: 'Yes, Delete',
         cancelText: 'Keep Appointment',
         icon: 'delete_outline',
