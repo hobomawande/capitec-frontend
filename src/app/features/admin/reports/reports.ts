@@ -117,8 +117,6 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
     private branchService: BranchService,
   ) {}
 
-  // INITIALIZATION
-
   ngOnInit(): void {
     this.loadReports();
   }
@@ -127,8 +125,6 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
     this.viewReady = true;
     this.updateCharts();
   }
-
-  // LOAD BACKEND DATA
 
   loadReports(): void {
     this.loading.set(true);
@@ -153,16 +149,12 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
       },
 
       error: (error) => {
-        console.error('Failed to load reports:', error);
-
         this.errorMessage.set('Unable to load reports. Please try again.');
-
         this.loading.set(false);
       },
     });
   }
 
-  // STATISTICS
 
   calculateStatistics(): void {
     const filtered = this.getFilteredAppointments();
@@ -186,8 +178,6 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
     return appointments.filter((appointment) => appointment.status?.toUpperCase() === status)
       .length;
   }
-
-  // DATE FILTERING
 
   private getFilteredAppointments(): AppointmentResponse[] {
     const today = this.startOfDay(new Date());
@@ -257,7 +247,6 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
     return result;
   }
 
-  // BRANCH PERFORMANCE
 
   calculateBranchPerformance(): void {
     const filtered = this.getFilteredAppointments();
@@ -281,7 +270,6 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  // PERIOD CHANGE
 
   onPeriodChange(): void {
     this.calculateStatistics();
@@ -290,8 +278,6 @@ export class Reports implements OnInit, AfterViewInit, OnDestroy {
 
     this.updateCharts();
   }
-
-  // CLEANUP
 
   ngOnDestroy(): void {
     this.appointmentChart?.destroy();
