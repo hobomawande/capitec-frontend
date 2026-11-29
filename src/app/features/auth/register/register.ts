@@ -76,6 +76,7 @@ export class RegisterComponent {
         role: ['', Validators.required],
 
         password: ['', [Validators.required, Validators.minLength(8)]],
+
       },
       {
         validators: passwordMatchValidator,
