@@ -9,6 +9,10 @@ import { AppointmentResponse } from '../../../Models/appointment/AppointmentResp
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../../core/services/auth';
+import { UpdateAppointmentRequest } from '../../../Models/appointment/UpdateAppointmentRequest';
+import { AppointmentsUpdate } from '../../../Models/appointment/AppointmentsUpdate';
+import { ConfirmDialog } from '../../../core/confirm-dialog/confirm-dialog';
+import { MatDialog } from '@angular/material/dialog';
 @Component({
   standalone: true,
   imports: [
@@ -35,6 +39,7 @@ export class AppointmentDetailsComponent implements OnInit {
     private router: Router,
     private appointmentService: AppointmentService,
     private authService: AuthService,
+    private dialog : MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -68,20 +73,42 @@ export class AppointmentDetailsComponent implements OnInit {
   cancelAppointment(): void {
     const current = this.appointment();
 
-    if (!current || !confirm('Are you sure you want to cancel this appointment?')) {
-      return;
-    }
+    const dialogRef = this.dialog.open(ConfirmDialog, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: false,
+      disableClose: true,
+      panelClass: 'custom-confirm-dialog',
 
-    this.cancelling.set(true);
-    this.appointmentService.cancelAppointment(current.id).subscribe({
-      next: () => {
-        this.cancelling.set(false);
-        this.loadAppointment(current.id);
+      data: {
+        title: 'Cancel appointment',
+        message: `Are you sure you want to cancel appointment ${current?.appointmentReference}?`,
+        confirmText: 'Yes, cancel',
+        cancelText: 'Keep appointment',
+        icon: 'event_busy',
+        color: 'warn',
       },
-      error: () => {
-        this.cancelling.set(false);
-        this.errorMessage.set('Unable to cancel appointment. Please try again.');
-      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed: any) => {
+      if (!confirmed || !current) {
+        return;
+      }
+      this.cancelling.set(true);
+      var request: AppointmentsUpdate = {
+        appointmentId: current.id,
+        userId: this.authService.getCurrentUser().staffId,
+      };
+      this.appointmentService.cancelAppointment(request).subscribe({
+        next: () => {
+          this.cancelling.set(false);
+          this.loadAppointment(current.id);
+        },
+        error: () => {
+          this.cancelling.set(false);
+          this.errorMessage.set('Unable to cancel appointment. Please try again.');
+        },
+      });
     });
   }
 
@@ -92,6 +119,10 @@ export class AppointmentDetailsComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate([this.authService.getCurrentUser()?.role === 'CUSTOMER' ? '/customer/appointments' : '/admin/appointments']);
+    this.router.navigate([
+      this.authService.getCurrentUser()?.role === 'CUSTOMER'
+        ? '/customer/appointments'
+        : '/admin/appointments',
+    ]);
   }
 }

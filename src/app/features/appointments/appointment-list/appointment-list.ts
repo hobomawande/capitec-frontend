@@ -19,6 +19,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { DatePipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { ConfirmDialog } from '../../../core/confirm-dialog/confirm-dialog';
+import { AppointmentsUpdate } from '../../../Models/appointment/AppointmentsUpdate';
 
 @Component({
   standalone: true,
@@ -136,7 +137,12 @@ export class AppointmentListComponent implements OnInit {
         return;
       }
 
-      this.appointmentService.cancelAppointment(appointment.id).subscribe({
+      var request: AppointmentsUpdate = {
+        appointmentId : appointment.id,
+        userId : this.auth.getCurrentUser().staffId
+      };
+
+      this.appointmentService.cancelAppointment(request).subscribe({
         next: () => {
           this.successMessage.set('Appointment cancelled successfully.');
           this.loadAppointments();
