@@ -1,116 +1,166 @@
 
 <div class="page-container">
 
+  <!-- PAGE HEADER -->
   <div class="page-header">
-    <div>
-      <button mat-button routerLink="/admin/users">
-        <mat-icon>arrow_back</mat-icon>
-        Back to User Management
-      </button>
 
-      <h1>Register New User</h1>
-      <p>Create an administrator, staff or customer account.</p>
+    <div class="header-title">
+      <div class="header-icon">
+        <mat-icon>person_add</mat-icon>
+      </div>
+
+      <div>
+        <h1>Register New User</h1>
+        <p>Create an administrator, staff or customer account.</p>
+      </div>
     </div>
+
+    <button mat-stroked-button
+            routerLink="/admin/users"
+            class="back-button">
+      <mat-icon>arrow_back</mat-icon>
+      Back to User Management
+    </button>
+
   </div>
 
-  <mat-card class="form-card">
+  <!-- CENTRED FORM -->
+  <div class="form-wrapper">
 
-    <div class="form-heading">
-      <mat-icon>person_add</mat-icon>
-      <div>
-        <h2>User Information</h2>
-        <p>Enter the details of the new account.</p>
+    <mat-card class="form-card">
+
+      <div class="form-heading">
+        <div>
+          <h2>User Information</h2>
+          <p>Enter the details below to create a new account.</p>
+        </div>
+
+        <span class="required-label">* Required fields</span>
       </div>
-    </div>
 
-    <form [formGroup]="userForm" (ngSubmit)="submit()">
+      <mat-divider></mat-divider>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Full Name</mat-label>
-        <input matInput formControlName="fullName">
+      <form [formGroup]="userForm" (ngSubmit)="submit()">
 
-        @if (userForm.controls.fullName.touched &&
-        userForm.controls.fullName.hasError('required')) {
-          <mat-error>full name is required.</mat-error>
-        }
-      </mat-form-field>
+        <!-- FULL NAME -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Full Name</mat-label>
+          <mat-icon matPrefix>person_outline</mat-icon>
+          <input matInput formControlName="fullName"
+                 placeholder="Enter full name">
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Email Address</mat-label>
-        <input matInput type="email" formControlName="email">
-
-        @if (userForm.controls.email.touched &&
-        userForm.controls.email.hasError('required')) {
-          <mat-error>Email is required.</mat-error>
-        } @else if (userForm.controls.email.hasError('email')) {
-          <mat-error>Enter a valid email address.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Temporary Password</mat-label>
-        <input matInput type="password" formControlName="password">
-
-        @if (userForm.controls.password.touched &&
-        userForm.controls.password.hasError('minlength')) {
-          <mat-error>Password must contain at least 8 characters.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Account Role</mat-label>
-
-        <mat-select formControlName="role">
-          <mat-option value="ADMIN">Administrator</mat-option>
-          <mat-option value="STAFF">Staff</mat-option>
-          <mat-option value="CUSTOMER">Customer</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      @if (errorMessage()) {
-        <div class="error-message">
-          <mat-icon>error_outline</mat-icon>
-          {{ errorMessage() }}
-        </div>
-      }
-
-      @if (successMessage()) {
-        <div class="success-message">
-          <mat-icon>check_circle</mat-icon>
-          {{ successMessage() }}
-        </div>
-      }
-
-      <div class="form-actions">
-
-        <button mat-stroked-button
-                type="button"
-                routerLink="/admin/users"
-                [disabled]="loading()">
-          Cancel
-        </button>
-
-        <button
-          mat-flat-button
-          color="primary"
-          type="submit"
-          [disabled]="loading()">
-
-          @if (loading()) {
-            <mat-spinner diameter="20"></mat-spinner>
-            Registering...
-          } @else {
-            <ng-container>
-              <mat-icon>person_add</mat-icon>
-              Create Account
-            </ng-container>
+          @if (userForm.controls.fullName.touched &&
+          userForm.controls.fullName.hasError('required')) {
+            <mat-error>Full name is required.</mat-error>
           }
+        </mat-form-field>
 
-        </button>
+        <!-- EMAIL -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email Address</mat-label>
+          <mat-icon matPrefix>email</mat-icon>
+          <input matInput type="email"
+                 formControlName="email"
+                 placeholder="Enter email address">
 
+          @if (userForm.controls.email.touched &&
+          userForm.controls.email.hasError('required')) {
+            <mat-error>Email is required.</mat-error>
+          } @else if (userForm.controls.email.touched &&
+          userForm.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- PASSWORD -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Temporary Password</mat-label>
+          <mat-icon matPrefix>lock_outline</mat-icon>
+          <input matInput type="password"
+                 formControlName="password"
+                 placeholder="Minimum 8 characters">
+
+          @if (userForm.controls.password.touched &&
+          userForm.controls.password.hasError('required')) {
+            <mat-error>Password is required.</mat-error>
+          } @else if (userForm.controls.password.touched &&
+          userForm.controls.password.hasError('minlength')) {
+            <mat-error>Password must contain at least 8 characters.</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- ACCOUNT ROLE -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Account Role</mat-label>
+          <mat-icon matPrefix>admin_panel_settings</mat-icon>
+
+          <mat-select formControlName="role">
+            <mat-option value="ADMIN">
+              Administrator
+            </mat-option>
+            <mat-option value="STAFF">
+              Staff
+            </mat-option>
+            <mat-option value="CUSTOMER">
+              Customer
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- ERROR MESSAGE -->
+        @if (errorMessage()) {
+          <div class="error-message">
+            <mat-icon>error_outline</mat-icon>
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <!-- SUCCESS MESSAGE -->
+        @if (successMessage()) {
+          <div class="success-message">
+            <mat-icon>check_circle</mat-icon>
+            {{ successMessage() }}
+          </div>
+        }
+
+        <!-- FORM ACTIONS -->
+        <div class="form-actions">
+
+          <button mat-stroked-button
+                  type="button"
+                  routerLink="/admin/users"
+                  [disabled]="loading()">
+            Cancel
+          </button>
+
+          <button mat-flat-button
+                  color="primary"
+                  type="submit"
+                  [disabled]="loading()">
+
+            <span class="button-content">
+              @if (loading()) {
+                <mat-spinner diameter="20"></mat-spinner>
+                Registering...
+              } @else {
+                <mat-icon>person_add</mat-icon>
+                Create Account
+              }
+            </span>
+
+          </button>
+
+        </div>
+
+      </form>
+
+      <div class="form-footer">
+        <mat-icon>verified_user</mat-icon>
+        <span>Secure User Registration</span>
       </div>
 
-    </form>
+    </mat-card>
 
-  </mat-card>
+  </div>
+
 </div>

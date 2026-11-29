@@ -196,7 +196,7 @@
 
                 <mat-select
                   [value]="item.status"
-                  [disabled]="updating()"
+                  [disabled]="updating() || !canUpdateStatus(item)"
                   (selectionChange)="updateStatus(item, $event.value)">
 
                   @for (status of statuses; track status) {
@@ -239,7 +239,7 @@
                   mat-icon-button
                   color="warn"
                   matTooltip="Delete appointment"
-                  [disabled]="updating()"
+                  [disabled]="updating() || !canUpdateStatus(item)"
                   (click)="deleteAppointment(item)">
                   <mat-icon>delete</mat-icon>
                 </button>

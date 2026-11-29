@@ -15,6 +15,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../../../core/services/auth';
 import { RegisterRequest } from '../../../../Models/user/RegisterRequest';
 import { StaffService } from '../../../../core/services/staff';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
   standalone: true,
@@ -29,6 +33,10 @@ import { StaffService } from '../../../../core/services/staff';
     MatInputModule,
     MatSelectModule,
     MatProgressSpinnerModule,
+    MatTooltipModule,
+    MatDialogModule,
+    MatPaginatorModule,
+    MatDividerModule,
   ],
   selector: 'app-user-create',
   styleUrl: './user-create.scss',
@@ -81,7 +89,7 @@ export class UserCreate {
       error: (error) => {
         this.loading.set(false);
 
-        this.errorMessage = error.error?.message || 'Unable to register user.';
+        this.errorMessage.set(error.error?.message || 'Unable to register user.');
       },
     });
   }

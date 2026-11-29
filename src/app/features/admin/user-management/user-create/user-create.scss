@@ -1,97 +1,321 @@
 
+/* =================================
+   PAGE CONTAINER
+================================= */
+
 .page-container {
-  padding: 24px;
+  min-height: 100vh;
+  padding: 35px 45px 60px;
+  background: #f4f6fa;
+  box-sizing: border-box;
 }
+
+/* =================================
+   PAGE HEADER
+================================= */
 
 .page-header {
-  margin-bottom: 25px;
-
-  h1 {
-    margin: 15px 0 5px;
-    font-size: 28px;
-    font-weight: 700;
-  }
-
-  p {
-    color: #777;
-  }
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1250px;
+  margin: 0 auto 40px;
+  gap: 20px;
 }
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-icon {
+  width: 55px;
+  height: 55px;
+  min-width: 55px;
+  border-radius: 13px;
+  background: #e7eff9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.header-icon mat-icon {
+  color: #005b96;
+  font-size: 29px;
+  width: 29px;
+  height: 29px;
+}
+
+.header-title h1 {
+  font-size: 27px;
+  font-weight: 700;
+  color: #172b4d;
+  margin: 0 0 7px;
+}
+
+.header-title p {
+  font-size: 14px;
+  color: #667085;
+  margin: 0;
+}
+
+/* BACK BUTTON */
+
+.back-button {
+  height: 43px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border-color: #d0d5dd;
+  color: #344054;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.back-button mat-icon {
+  margin-right: 7px;
+}
+
+.back-button:hover {
+  background: #eaf0f8;
+}
+
+/* =================================
+   CENTRED FORM
+================================= */
+
+.form-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  padding: 10px 0 30px;
+}
+
+/* =================================
+   FORM CARD
+================================= */
 
 .form-card {
-  max-width: 700px;
-  padding: 28px;
-  border-radius: 12px;
+  width: 100%;
+  max-width: 590px;
+  padding: 30px 35px 0;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #eaecf0;
+  box-shadow: 0 8px 30px rgba(16, 24, 40, 0.06);
+  box-sizing: border-box;
+  overflow: hidden;
 }
+
+/* =================================
+   FORM HEADING
+================================= */
 
 .form-heading {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
-
-  > mat-icon {
-    color: #007a53;
-    font-size: 35px;
-    width: 35px;
-    height: 35px;
-  }
-
-  h2 {
-    margin: 0;
-  }
-
-  p {
-    color: #777;
-    margin: 5px 0 0;
-  }
+  gap: 10px;
+  margin-bottom: 22px;
 }
+
+.form-heading h2 {
+  font-size: 19px;
+  font-weight: 650;
+  color: #172b4d;
+  margin: 0 0 7px;
+}
+
+.form-heading p {
+  font-size: 13px;
+  color: #667085;
+  margin: 0;
+}
+
+.required-label {
+  color: #98a2b3;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+mat-divider {
+  margin-bottom: 25px;
+}
+
+/* =================================
+   FORM FIELDS
+================================= */
 
 .full-width {
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
+
+mat-form-field {
+  font-size: 14px;
+}
+
+mat-icon[matPrefix] {
+  margin-right: 10px;
+  color: #667085;
+}
+
+/* =================================
+   FORM ACTION BUTTONS
+================================= */
 
 .form-actions {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
   gap: 12px;
-  margin-top: 20px;
+  margin: 15px 0 28px;
 }
+
+.form-actions button {
+  min-width: 130px;
+  height: 45px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.form-actions button[color="primary"] {
+  background: #005b96;
+  color: #ffffff;
+}
+
+.form-actions button[color="primary"]:hover:not(:disabled) {
+  background: #004575;
+}
+
+.button-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* =================================
+   ERROR AND SUCCESS MESSAGES
+================================= */
 
 .error-message,
 .success-message {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px;
-  margin: 15px 0;
-  border-radius: 6px;
+  padding: 13px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin: 10px 0;
 }
 
 .error-message {
-  color: #c62828;
-  background: #fde8e8;
+  background: #fef3f2;
+  color: #b42318;
+  border: 1px solid #fecdca;
 }
 
 .success-message {
-  color: #16834b;
-  background: #e3f5eb;
+  background: #ecfdf3;
+  color: #027a48;
+  border: 1px solid #abefc6;
 }
 
-@media (max-width: 600px) {
+/* =================================
+   FORM FOOTER
+================================= */
+
+.form-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 0;
+  border-top: 1px solid #eaecf0;
+  color: #667085;
+  font-size: 12px;
+  margin: 0 -35px;
+}
+
+.form-footer mat-icon {
+  color: #039855;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 768px) {
+
   .page-container {
-    padding: 15px;
+    padding: 25px 18px 40px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    margin-bottom: 25px;
+  }
+
+  .header-title h1 {
+    font-size: 22px;
+  }
+
+  .header-title p {
+    font-size: 12px;
+  }
+
+  .header-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+  }
+
+  .back-button {
+    font-size: 12px;
+    padding: 0 10px;
   }
 
   .form-card {
-    padding: 18px;
+    padding: 25px 22px 0;
+  }
+
+  .form-footer {
+    margin: 0 -22px;
+  }
+}
+
+@media (max-width: 550px) {
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .back-button {
+    align-self: flex-end;
+  }
+
+  .form-heading {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .form-actions {
-    flex-direction: column;
-
-    button {
-      width: 100%;
-    }
+    flex-direction: column-reverse;
   }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
+.custom-divider {
+  width: 100%;
+  height: 1px;
+  background: #eaecf0;
+  margin: 20px 0 25px;
 }

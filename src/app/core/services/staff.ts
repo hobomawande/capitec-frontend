@@ -10,7 +10,7 @@ import { RegisterRequest } from '../../Models/user/RegisterRequest';
   providedIn: 'root',
 })
 export class StaffService {
-  private readonly apiUrl = `${environment.apiBase}/staff`;
+  private readonly apiUrl = `${environment.apiBase}/Staff`;
 
   constructor(private http: HttpClient) {}
 
@@ -33,6 +33,7 @@ export class StaffService {
   }
 
   register(request: RegisterRequest): Observable<any> {
+    debugger
     return this.http.post(`${this.apiUrl}`, request);
   }
 }
